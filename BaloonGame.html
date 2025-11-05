@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <div class="container text-center mt-5">
+        <h1 class="mb-4 text-primary fw-bold">Bubble Game</h1>
+
+        <div id="a1" class="row justify-content-center mb-3"></div>
+
+        <div class="d-flex justify-content-center gap-2 mb-3">
+            <input id="points" type="number" class="form-control w-25" placeholder="Enter points">
+            <button id="setBtn" class="btn btn-primary">Set</button>
+            <button id="startBtn" class="btn btn-success">Start</button>
+        </div>
+
+        <div id="timer" class="fs-3 fw-bold text-danger">59</div>
+        <p id="para" class="mt-3 text-dark"></p>
+    </div>
+
+    <script>
+        const a1 = document.getElementById('a1');
+        const t = document.getElementById('timer');
+        const para = document.getElementById('para');
+        const setBtn = document.getElementById('setBtn');
+        const startBtn = document.getElementById('startBtn');
+        const pointsInput = document.getElementById('points');
+
+        let selectedNumber = null;
+        let points = 0;
+        let time = 60;
+        let interval = null;
+
+        for (let i = 1; i <= 9; i++) {
+            const div = document.createElement('div');
+            div.classList.add('col-3', 'border', 'rounded-circle', 'p-4', 'm-2', 'bg-info', 'text-white', 'fs-4', 'bubble');
+            div.textContent = i;
+            div.onclick = () => selectBubble(i);
+            a1.appendChild(div);
+        }
+
+        function selectBubble(num) {
+            if (interval) return;
+            selectedNumber = num;
+            document.querySelectorAll('.bubble').forEach(b => b.classList.remove('bg-danger'));
+            document.querySelectorAll('.bubble')[num - 1].classList.add('bg-danger');
+            para.textContent = `Selected number: ${num}`;
+        }
+
+        setBtn.onclick = () => {
+            if (!selectedNumber) return alert('Select a number first');
+            const v = Number(pointsInput.value);
+            if (Number.isNaN(v) || v <= 0) return alert('Enter valid points');
+            points = v;
+            para.textContent = `Number ${selectedNumber} set with ${points} points.`;
+        };
+
+        startBtn.onclick = () => {
+            if (interval) return;
+            if (!selectedNumber || points <= 0) return alert('Select number and set points first');
+            para.textContent = 'Game started...';
+            time = 59;
+            t.textContent = time;
+            interval = setInterval(gameLoop, 1000);
+        };
+
+        function gameLoop() {
+            time--;
+            t.textContent = time;
+            if (time <= 0) {
+                clearInterval(interval);
+                interval = null;
+                const random = Math.floor(Math.random() * 9) + 1;
+                if (random === selectedNumber) {
+                    para.textContent = `🎉 You win! Bubble ${random} popped. You got ${points * 2} points.`;
+                } else {
+                    para.textContent = `❌ You lose. Bubble ${random} popped, not your ${selectedNumber}.`;
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>
